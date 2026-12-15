@@ -1,1 +1,778 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3 コロッサスブロー散開練習｜絶オメガ</title>
+<meta name="description" content="絶オメガ P3 コロッサスブローの狙撃式波動砲（紫）・高出力（白）・無職の散開位置を、パーティ全員のデバフを見ながら練習するページです。個人制作・非公式。">
+<style>
+  :root{
+    --bg:#0c1020; --panel:#151a2e; --panel2:#1e2540; --text:#f5f7ff; --muted:#aeb8d7;
+    --ok:#5be37d; --ng:#ff6969; --warn:#ffd166; --line:#344061;
+    --tower:#a78bfa; --tether:#ff9b54; --me:#56d7ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#090d18,#12182b);color:var(--text);min-height:100vh}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(12,16,32,.92);position:sticky;top:0;z-index:5}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.5}
+  .headerLinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0}
+  .minorLink{display:inline-flex;align-items:center;color:var(--muted);padding:2px;font-size:12px;text-decoration:none}
+  .minorLink:hover{color:#dbe4ff;text-decoration:underline}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:14px}
+  .card{background:rgba(21,26,46,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .ctl{display:inline-flex;align-items:center;gap:6px}
+  label,.lbl{font-size:13px;color:var(--muted)}
+  select{width:auto;max-width:100%}
+  select,button{border-radius:10px;border:1px solid #445174;background:#0f1426;color:var(--text);padding:9px 10px;font-size:14px;font-family:inherit}
+  button{cursor:pointer;background:#253053;font-weight:700}
+  button:hover{filter:brightness(1.12)}
+  button:disabled{cursor:default;filter:none}
+  .primary{background:#3457d5;border-color:#5572e8}
+  .ghost{background:#141a30}
+  .customBox{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:8px}
+  .customRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;font-weight:800}
+  .customRow .hi{color:#ff9b9b}.customRow .lo{color:#8fb8ff}
+  .prioChips{display:inline-flex;flex-wrap:wrap;gap:5px}
+  .prioChip{padding:6px 10px;border-radius:999px;font-weight:900;font-size:13px;border:1px solid transparent;background:#253053;min-width:44px}
+  .prioChip.tank{background:rgba(90,140,255,.25);border-color:rgba(120,160,255,.45)}
+  .prioChip.healer{background:rgba(80,200,120,.22);border-color:rgba(100,220,140,.45)}
+  .prioChip.dps{background:rgba(255,95,95,.22);border-color:rgba(255,120,120,.45)}
+  .prioChip.picked{outline:3px solid var(--warn);outline-offset:1px}
+  .customFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .smallBtn{padding:6px 10px;font-size:12px}
+  .strategySelect{font-weight:800;border-color:#8fb1ff;box-shadow:0 0 0 3px rgba(111,149,255,.14)}
+  .checkChip{display:inline-flex;align-items:center;gap:6px;background:#11172b;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;color:var(--muted);cursor:pointer}
 
+  /* layout: party on the left, arena on the right */
+  .playArea{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:start}
+  @media(max-width:520px){.playArea{grid-template-columns:86px minmax(0,1fr);gap:8px} main{padding:10px} .card{padding:10px}}
+
+  .partyList{display:grid;gap:5px;background:rgba(7,10,20,.55);border:1px solid rgba(185,197,255,.28);border-radius:12px;padding:6px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .partyHead{font-size:11px;color:var(--muted);font-weight:800;text-align:center;padding:2px 0 1px}
+  .partyRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;border-radius:10px;padding:4px 5px;cursor:pointer;user-select:none;border:1px solid transparent;background:rgba(255,255,255,.03);min-height:40px}
+  .partyRow:hover{background:rgba(255,255,255,.07)}
+  .partyRow.meSelected{outline:3px solid var(--me);background:rgba(86,215,255,.10);box-shadow:0 0 0 2px rgba(86,215,255,.20) inset,0 0 16px rgba(86,215,255,.22)}
+  .partyRole{font-weight:900;font-size:13px;letter-spacing:.02em;line-height:1.1;display:flex;flex-direction:column;gap:2px}
+  .roleName{display:inline-block;width:max-content;padding:1px 8px;border-radius:999px}
+  .roleName.tank{background:rgba(90,140,255,.22);box-shadow:inset 0 0 0 1px rgba(120,160,255,.35)}
+  .roleName.healer{background:rgba(80,200,120,.2);box-shadow:inset 0 0 0 1px rgba(100,220,140,.35)}
+  .roleName.dps{background:rgba(255,95,95,.2);box-shadow:inset 0 0 0 1px rgba(255,120,120,.35)}
+  .partyTag{font-size:10px;font-weight:900;border-radius:6px;padding:1px 4px;width:max-content;visibility:hidden}
+  .partyTag.show{visibility:visible}
+  .partyTag.tower{background:rgba(167,139,250,.22);color:#e6dcff;border:1px solid rgba(167,139,250,.8)}
+  .partyTag.tether{background:rgba(255,155,84,.2);color:#ffe3cf;border:1px solid rgba(255,155,84,.85)}
+  .partyTag.idle{background:rgba(255,255,255,.06);color:#c9d1ea;border:1px solid rgba(255,255,255,.2)}
+  .loopIcon{width:34px;height:41px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  .loopIcon.none{opacity:.35}
+  @media(max-width:520px){.loopIcon{width:28px;height:34px}.partyRole{font-size:12px}.partyRow{padding:3px 4px}}
+
+  .partyCol{position:sticky;top:var(--stickyTop,12px);align-self:start;z-index:2}
+  .partyCheck{margin-top:8px;width:100%;justify-content:center;border-radius:10px;padding:6px 4px;font-size:12px}
+  .scoreMini{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6;background:#0e1428;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .scoreMini b{color:var(--text);font-size:14px}
+
+  .arenaCol{display:grid;gap:8px;min-width:0}
+  .practiceMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#cbd7ff;font-size:13px}
+  .pips{display:flex;gap:5px}
+  .pip{width:26px;height:26px;border-radius:8px;border:1px solid #445174;background:#0f1426;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#9fb0d0}
+  .pip.now{border-color:#8aa4ff;color:#fff;box-shadow:0 0 0 2px rgba(111,149,255,.25)}
+  .pip.ok{background:rgba(91,227,125,.2);border-color:var(--ok);color:#dfffe7}
+  .pip.ng{background:rgba(255,105,105,.2);border-color:var(--ng);color:#ffe0e0}
+  .pip.off{opacity:.25}
+  .practiceBar{height:12px;border-radius:999px;background:#18203a;overflow:hidden;border:1px solid #33426a}
+  .practiceFill{height:100%;background:linear-gradient(90deg,#6bdcff,#77f2a3);width:100%;transform-origin:left}
+  .arenaWrap{position:relative;aspect-ratio:1/1;width:100%}
+  .arenaWrap svg{width:100%;height:100%;display:block;border-radius:14px;background:#080b14}
+  .hit{cursor:pointer}
+  .hit:hover .hitRing{stroke:#fff;stroke-width:4}
+  .centerOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4}
+  .centerBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .startBtn{pointer-events:auto;min-width:160px;min-height:54px;border-radius:999px;border:2px solid #8aa4ff;background:rgba(7,10,20,.88);box-shadow:0 0 0 3px rgba(111,149,255,.16),0 0 18px rgba(107,220,255,.20);font-size:18px}
+  .finishBtns{display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+  .finishBtns .startBtn{min-width:220px}
+  .finishBtns .brightBtn{background:linear-gradient(180deg,#5b8cff,#3457d5);border-color:#b8ccff;color:#fff;box-shadow:0 0 0 3px rgba(111,149,255,.25),0 0 22px rgba(107,220,255,.45)}
+  .countdown{font-size:76px;font-weight:900;color:#fff;text-shadow:0 0 18px rgba(107,220,255,.55),0 0 32px rgba(107,220,255,.28)}
+  .hidden{display:none !important}
+  .setLabel{position:absolute;top:10px;right:14px;z-index:3;font-size:clamp(26px,6vw,44px);font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 0 14px rgba(107,220,255,.45),0 2px 0 rgba(0,0,0,.6);pointer-events:none}
+  .flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .12s}
+  .flash.show{opacity:1}
+  .flash span{font-size:clamp(34px,9vw,64px);font-weight:900;padding:10px 26px;border-radius:18px;background:rgba(7,10,20,.82);border:3px solid currentColor;text-shadow:0 0 16px currentColor}
+  .flash.ok span{color:var(--ok)}
+  .flash.ng span{color:var(--ng)}
+  .priority{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#0e1428;border:1px solid var(--line);font-size:13.5px;font-weight:800;line-height:1.6;text-align:center}
+  .priority .hi{color:#ff9b9b}.priority .lo{color:#8fb8ff}
+
+  .question{font-size:16px;font-weight:800;text-align:center;min-height:1.5em}
+  .answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ans{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;line-height:1.1}
+  .ans small{font-size:11px;color:var(--muted);font-weight:700}
+  .ans.tower{border-color:rgba(167,139,250,.7)}
+  .ans.tether{border-color:rgba(255,155,84,.75)}
+  .ans.correct{background:rgba(91,227,125,.22);border-color:var(--ok)}
+  .ans.wrong{background:rgba(255,105,105,.22);border-color:var(--ng)}
+  .ans.dim{opacity:.4}
+  .feedback{font-size:13.5px;line-height:1.75;background:#0e1428;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:64px}
+  .feedback .ok{color:var(--ok);font-weight:900}
+  .feedback .ng{color:var(--ng);font-weight:900}
+  .feedback .em{color:var(--warn);font-weight:800}
+  .feedback .result{font-size:24px;font-weight:900;color:#fff}
+  .navRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media(max-width:620px){.navRow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .navRow button:disabled{opacity:.45}
+  #pauseBtn.paused{background:#3457d5;border-color:#5572e8}
+  .pausedBadge{position:absolute;left:14px;top:12px;z-index:3;font-size:15px;font-weight:900;color:var(--warn);background:rgba(7,10,20,.85);border:1px solid var(--warn);border-radius:10px;padding:4px 10px;pointer-events:none}
+  .navRow button{min-height:40px}
+  .keys{font-size:11.5px;color:var(--muted);text-align:center}
+  details.rule summary{cursor:pointer;font-weight:800;font-size:14px}
+  .ruleGrid{width:100%;border-collapse:separate;border-spacing:4px;margin-top:8px;font-size:13px;text-align:center}
+  .ruleGrid th{color:var(--muted);font-weight:800}
+  .ruleGrid td{border-radius:8px;padding:6px 2px;font-weight:900}
+  .ruleGrid td.tower{background:rgba(167,139,250,.2);color:#e6dcff}
+  .ruleGrid td.tether{background:rgba(255,155,84,.18);color:#ffe3cf}
+  .ruleGrid td.idle{background:rgba(255,255,255,.04);color:#7d88aa}
+  .footnote{font-size:12px;color:var(--muted);line-height:1.7}
+  footer{max-width:980px;margin:0 auto;padding:0 16px 24px;font-size:11px;color:#7d88aa;text-align:center}
+</style>
+<style>
+  .dbIcon{width:34px;height:41px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  .dbIcon.none{opacity:.35}
+  @media(max-width:520px){.dbIcon{width:28px;height:34px}}
+  .partyTag.purple{background:rgba(192,132,252,.22);color:#f0e2ff;border:1px solid rgba(192,132,252,.85)}
+  .partyTag.white{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.75)}
+  .partyTag.none{background:rgba(255,255,255,.06);color:#c9d1ea;border:1px solid rgba(255,255,255,.2)}
+  .ruleGrid td.purple{background:rgba(192,132,252,.2);color:#f0e2ff}
+  .ruleGrid td.white{background:rgba(255,255,255,.12);color:#fff}
+  .ruleGrid td.none{background:rgba(255,255,255,.04);color:#c9d1ea}
+  .partyRow.picked{outline:3px solid var(--warn);outline-offset:-1px}
+  .partyList.sorting .partyRow{cursor:grab;border-style:dashed;border-color:rgba(255,209,102,.45)}
+  .sortBtns{display:flex;gap:4px;margin-top:8px}
+  .sortBtns button{flex:1;padding:6px 4px;font-size:12px;border-radius:10px}
+  .sortBtns button.on{background:#3457d5;border-color:#8aa4ff}
+  .spotMap{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre;line-height:1.5;font-size:15px;font-weight:900;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>P3 コロッサスブロー 散開練習</h1>
+  <div class="sub">絶オメガ検証戦 / 全員のデバフを見て、狙撃式波動砲（紫）・高出力（白）・無職の散開位置を判断する練習用ページです。</div>
+  <div class="headerLinks">
+    <a class="minorLink" href="https://pilsnerdrinker.github.io/raidshelf/" target="_blank" rel="noopener noreferrer">他の練習ページ：raidshelf</a>
+    <a class="minorLink" href="https://github.com/pilsnerdrinker/practice-colossal-blow#readme" target="_blank" rel="noopener noreferrer">使い方（README）</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="controls">
+      <span class="ctl"><span class="lbl">方式</span>
+        <select id="strategySelect" class="strategySelect" aria-label="方式">
+          <option value="nukemaru" selected>ぬけまる式</option>
+          <option value="ririd">りりど式</option>
+          <option value="custom">カスタム</option>
+        </select>
+      </span>
+      <span class="ctl"><span class="lbl">自分ロール</span>
+        <select id="roleSelect" aria-label="自分ロール"></select>
+      </span>
+      <span class="ctl"><span class="lbl">制限時間</span>
+        <select id="limitSelect" aria-label="制限時間">
+          <option value="2">2秒</option>
+          <option value="3">3秒</option>
+          <option value="4" selected>4秒</option>
+          <option value="6">6秒</option>
+          <option value="8">8秒</option>
+          <option value="10">10秒</option>
+          <option value="0">なし</option>
+        </select>
+      </span>
+      <label class="checkChip" title="オン：回答のあと3カウントで次の問題へ／オフ：回答のあと停止"><input type="checkbox" id="continuous" checked> 連続モード</label>
+    </div>
+    <div class="customBox hidden" id="customBox">
+      <div class="customRow">
+        <span class="lbl">優先度</span>
+        <span class="hi">高（❶①）</span> ←
+        <span class="prioChips" id="prioChips"></span>
+        → <span class="lo">低（②❹）</span>
+      </div>
+      <div class="customFoot">
+        <span class="lbl" id="customHint">2つタップすると入れ替わります</span>
+        <button class="ghost smallBtn" id="prioReset" type="button">ぬけまる式の順に戻す</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="playArea">
+      <div class="partyCol">
+        <div class="partyList" id="partyList"></div>
+        <div class="sortBtns"><button class="ghost" id="sortBtn" type="button" title="パーティリストの表示順だけを変えます（正誤判定には影響しません）">並び替え</button><button class="ghost hidden" id="sortReset" type="button">初期順</button></div>
+        <div class="scoreMini" id="scoreMini"></div>
+      </div>
+      <div class="arenaCol">
+        <div class="practiceMeta">
+          <div class="pips" id="pips"></div>
+          <div id="metaText">未開始</div>
+        </div>
+        <div class="practiceBar"><div class="practiceFill" id="timerFill"></div></div>
+        <div class="arenaWrap">
+          <svg id="arena" viewBox="0 0 600 600" aria-label="arena"></svg>
+          <div class="pausedBadge hidden" id="pausedBadge">一時停止中</div>
+          <div class="flash" id="flash"><span></span></div>
+          <div class="centerOverlay" id="overlay">
+            <div class="centerBox">
+              <div class="countdown hidden" id="countdown">3</div>
+              <button class="startBtn" id="startBtn" type="button">スタート</button>
+              <div class="finishBtns hidden" id="finishBtns">
+                <button class="startBtn" id="retryBtn" type="button">同じ問題をもう一回</button>
+                <button class="startBtn brightBtn" id="nextProblemBtn" type="button">次の問題</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navRow" id="navRow">
+          <button class="ghost" id="pauseBtn" type="button" disabled>一時停止</button>
+          <button class="ghost" id="restartBtn" type="button" disabled>同じ問題を最初から</button>
+          <button class="ghost" id="prevBtn" type="button" disabled>前の問題</button>
+          <button class="primary" id="nextBtn" type="button" disabled>次へ</button>
+          <button class="ghost" id="newBtn" type="button">新しい問題</button>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="keys">マップの散開位置をクリックして回答（キー操作：1 ① / 2 ② / 3 ❶ / 4 ❷ / 5 ❸ / 6 ❹ / Enter 次へ）</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <details class="rule" open>
+      <summary>処理のおさらい（❶①&gt;H1 MT ST D1 D2 D3 D4 H2&gt;②❹）</summary>
+      <div class="priority">優先度　<span class="hi">高（❶①）</span> ← <span id="prioText"></span> → <span class="lo">低（②❹）</span></div>
+      <div class="spotMap" id="spotMap"></div>
+      <table class="ruleGrid" id="ruleGrid"></table>
+      <div class="footnote">
+        ・紫（狙撃式波動砲）の4人は、優先度順に ❶❷❸❹ へ散開して1人で受ける。<br>
+        ・白（狙撃式高出力波動砲）の2人は、優先度順に ① ② へ。<br>
+        ・無職の2人も優先度順に ① ② へ行き、白の人と2人で頭割りを受ける。<br>
+        ・ぬけまる式は A から時計回り（① 北東 → ❶ 東 → ❷ 南東 → ❸ 南西 → ❹ 西 → ② 北西）。りりど式は配置が東西反対で、① 北西・❶ 西から反時計回り。<br>
+        ・カスタムは優先度を入れ替えられます（配置はぬけまる式）。<br>
+        ・パーティリストの「並び替え」は表示順だけを変えます。正解の判定は方式の優先度で行います。<br>
+        ・このあとの速射式波動砲（ドーナツ）とアームのコロッサスブローの回避は、このアプリでは扱っていません。<br>
+        ・事前にバリアがないとタンク以外は即死するので、P2終了後は中央付近でバリアをもらってから散開。
+      </div>
+    </details>
+  </section>
+</main>
+<footer>個人制作・非公式のファンメイド練習ページです。FINAL FANTASY XIV © SQUARE ENIX</footer>
+
+<script>
+/* ============================================================
+ * 定義
+ * ============================================================ */
+const ROLES = ['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'];
+const DEBUFF_LABEL = { purple: '紫', white: '白', none: '無職' };
+const DEBUFF_NAME = { purple: '狙撃式波動砲（紫・散開）', white: '狙撃式高出力波動砲（白・頭割り）', none: 'デバフなし（無職）' };
+const SPOT_IDS = ['w1', 'w2', 'p1', 'p2', 'p3', 'p4'];
+const SPOT_LABEL = { w1: '①', w2: '②', p1: '❶', p2: '❷', p3: '❸', p4: '❹' };
+/* りりど式：  ①  ②  /  ❶ ★ ❹  /  ❷ ❸   （角度は画面上の度数。0=東, 90=南, 180=西, -90=北）
+ * ぬけまる式はこれを東西反転（Aから時計回り：② ① / ❹ ★ ❶ / ❸ ❷） */
+const LAYOUT_RIRID = { w1: -120, w2: -60, p1: 180, p2: 120, p3: 60, p4: 0 };
+const mirrorAngle = a => 180 - a;
+const DIRS = ['A', 'B', 'C', 'D'];
+const DIR_ANGLE = { A: -90, B: 0, C: 90, D: 180 };
+const DIR_COLOR = { A: '#ff6b6b', B: '#ffd166', C: '#5aa9ff', D: '#c084fc' };
+const C = 300;
+const SPOT_R = 178;
+
+const BASE_PRIORITY = ['H1', 'MT', 'ST', 'D1', 'D2', 'D3', 'D4', 'H2'];
+const LS_KEY = 'raidshelf.top-p3-colossal.customPriority';
+let customPriority = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (Array.isArray(v) && v.length === 8 && ROLES.every(r => v.includes(r))) return v;
+  } catch (e) {}
+  return BASE_PRIORITY.slice();
+})();
+let strategy = 'nukemaru';
+/* パーティリストの表示順（見た目だけ。判定は優先度 prio() で行う） */
+const ORDER_KEY = 'raidshelf.partyOrder';
+let partyOrder = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+    if (Array.isArray(v) && v.length === 8 && ROLES.every(r => v.includes(r))) return v;
+  } catch (e) {}
+  return ROLES.slice();
+})();
+let sorting = false, pickedRow = null;
+const saveOrder = () => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(partyOrder)); } catch (e) {} };
+const prio = () => strategy === 'custom' ? customPriority : BASE_PRIORITY;
+const spotAngle = id => strategy === 'ririd' ? LAYOUT_RIRID[id] : mirrorAngle(LAYOUT_RIRID[id]);
+const roleClass = r => (r === 'MT' || r === 'ST') ? 'tank' : r[0] === 'H' ? 'healer' : 'dps';
+const dirName = a => {
+  const n = ((Math.round(a) % 360) + 360) % 360;
+  return { 0: '東', 60: '南東', 90: '南', 120: '南西', 180: '西', 240: '北西', 270: '北', 300: '北東' }[n] || '';
+};
+
+/* ============================================================
+ * 状態
+ * ============================================================ */
+const state = {
+  me: 'MT', limit: 4, continuous: true,
+  history: [], histIdx: -1,
+  debuffs: null, phase: 'idle',      // idle | countdown | asking | answered | finished
+  chosen: null, clickXY: null, startedAt: 0, raf: 0, autoTimer: 0,
+  paused: false, pausedAt: 0, cdN: 0, cdDone: null,
+  correct: 0, total: 0, streak: 0, recent: []
+};
+
+/* ============================================================
+ * 乱数・判定
+ * ============================================================ */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function genDebuffs() {
+  const list = shuffle(['purple', 'purple', 'purple', 'purple', 'white', 'white', 'none', 'none']);
+  const d = {}; ROLES.forEach((r, i) => d[r] = list[i]); return d;
+}
+/* 全員の担当位置：紫→❶❷❸❹、白→①②、無職→①②（すべて優先度順） */
+function assignment() {
+  const out = {};
+  if (!state.debuffs) return out;
+  const byPrio = k => prio().filter(r => state.debuffs[r] === k);
+  byPrio('purple').forEach((r, i) => out[r] = ['p1', 'p2', 'p3', 'p4'][i]);
+  byPrio('white').forEach((r, i) => out[r] = ['w1', 'w2'][i]);
+  byPrio('none').forEach((r, i) => out[r] = ['w1', 'w2'][i]);
+  return out;
+}
+const answerOf = r => assignment()[r];
+
+/* ============================================================
+ * 描画：パーティ
+ * ============================================================ */
+function debuffIconSvg(k) {
+  if (!k) return `<svg class="dbIcon none" viewBox="0 0 40 48"><rect x="4" y="5" width="32" height="38" rx="7" fill="#2a3150" stroke="#445174" stroke-width="2"/><text x="20" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#7d88aa">?</text></svg>`;
+  if (k === 'none') return `<svg class="dbIcon none" viewBox="0 0 40 48" aria-label="無職"><rect x="4" y="5" width="32" height="38" rx="7" fill="#1b2140" stroke="#445174" stroke-width="2" stroke-dasharray="4 3"/><text x="20" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#9fb0d0">なし</text></svg>`;
+  const purple = k === 'purple';
+  const body = purple ? ['#8b4fd8', '#3b1670'] : ['#f4f6ff', '#9aa3c0'];
+  const ink = purple ? '#fff' : '#1a1f38';
+  const id = 'db' + k;
+  return `<svg class="dbIcon" viewBox="0 0 40 48" aria-label="${DEBUFF_LABEL[k]}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body[0]}"/><stop offset="1" stop-color="${body[1]}"/></linearGradient></defs>
+    <rect x="4" y="5" width="32" height="38" rx="7" fill="url(#${id})" stroke="#0a0d1a" stroke-width="2.2"/>
+    <circle cx="20" cy="24" r="10" fill="none" stroke="${ink}" stroke-width="2.4"/>
+    <circle cx="20" cy="24" r="3.2" fill="${ink}"/>
+    ${purple ? '' : `<circle cx="20" cy="24" r="6.2" fill="none" stroke="${ink}" stroke-width="1.6"/>`}
+    <path d="M20 10V15M20 33V38M6 24H11M29 24H34" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+}
+function renderParty() {
+  const revealed = state.phase === 'answered' || state.phase === 'finished';
+  const showTags = revealed;
+  const asg = assignment();
+  const el = document.getElementById('partyList');
+  el.classList.toggle('sorting', sorting);
+  el.innerHTML = `<div class="partyHead">${sorting ? '2人タップで入替' : 'パーティ'}</div>` + partyOrder.map(r => {
+    const k = state.debuffs ? state.debuffs[r] : null;
+    const tag = k && asg[r] ? SPOT_LABEL[asg[r]] : '-';
+    return `<div class="partyRow${r === state.me ? ' meSelected' : ''}${sorting && pickedRow === r ? ' picked' : ''}" data-role="${r}" title="${sorting ? 'タップして入れ替え' : 'クリックで自分に設定'}">
+      <div class="partyRole"><span class="roleName ${roleClass(r)}">${r}</span><span class="partyTag ${k || ''}${showTags && k ? ' show' : ''}">${tag}</span></div>
+      ${debuffIconSvg(k)}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.partyRow').forEach(row => row.addEventListener('click', () => {
+    const r = row.dataset.role;
+    if (!sorting) { setMe(r); return; }
+    if (pickedRow === null) pickedRow = r;
+    else if (pickedRow === r) pickedRow = null;
+    else {
+      const i = partyOrder.indexOf(pickedRow), j = partyOrder.indexOf(r);
+      [partyOrder[i], partyOrder[j]] = [partyOrder[j], partyOrder[i]];
+      pickedRow = null; saveOrder();
+    }
+    renderParty();
+  }));
+}
+function renderScore() {
+  const acc = state.total ? Math.round(state.correct / state.total * 100) + '%' : '-';
+  document.getElementById('scoreMini').innerHTML = `正解 <b>${state.correct}</b> / ${state.total}<br>正答率 ${acc}<br>連続 ${state.streak}`;
+}
+/* 直近5問の〇× */
+function renderPips() {
+  const el = document.getElementById('pips');
+  const r = state.recent.slice(-5);
+  el.innerHTML = Array.from({ length: 5 }, (_, i) => {
+    const v = r[i];
+    return `<div class="pip ${v === true ? 'ok' : v === false ? 'ng' : 'off'}">${v === true ? '〇' : v === false ? '×' : ''}</div>`;
+  }).join('');
+}
+function renderRule() {
+  document.getElementById('prioText').textContent = prio().join(' ');
+  const lay = id => spotAngle(id);
+  const at = a => SPOT_IDS.find(id => ((lay(id) - a) % 360 + 360) % 360 === 0);
+  const L = a => SPOT_LABEL[at(a)];
+  document.getElementById('spotMap').textContent =
+    `   ${L(-120)}   ${L(-60)}\n${L(180)}   ★   ${L(0)}\n   ${L(120)}   ${L(60)}`;
+  const purpleOrder = SPOT_IDS.filter(id => id[0] === 'p').map(id => `${SPOT_LABEL[id]}${dirName(lay(id))}`).join(' → ');
+  const pairOrder = ['w1', 'w2'].map(id => `${SPOT_LABEL[id]}${dirName(lay(id))}`).join(' → ');
+  document.getElementById('ruleGrid').innerHTML =
+    `<tr><th>デバフ</th><th>人数</th><th>行き先（優先度の高い順）</th></tr>
+     <tr><td class="purple">紫</td><td class="purple">4人</td><td class="purple">${purpleOrder}</td></tr>
+     <tr><td class="white">白</td><td class="white">2人</td><td class="white">${pairOrder}</td></tr>
+     <tr><td class="none">無職</td><td class="none">2人</td><td class="none">${pairOrder}（白と頭割り）</td></tr>`;
+}
+
+/* ============================================================
+ * 描画：フィールド
+ * ============================================================ */
+const P = (deg, r) => { const a = deg * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+const spotPos = id => P(spotAngle(id), SPOT_R);
+
+function drawArena() {
+  const svg = document.getElementById('arena');
+  const active = state.phase === 'asking' || state.phase === 'answered' || state.phase === 'finished';
+  const revealed = state.phase === 'answered' || state.phase === 'finished';
+  const asg = assignment();
+  const correct = state.debuffs ? asg[state.me] : null;
+  let s = `<defs><radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a2240"/><stop offset="100%" stop-color="#0f1530"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  for (let i = 1; i < 12; i++) { const v = i * 50; s += `<line x1="${v}" y1="0" x2="${v}" y2="600" stroke="rgba(255,255,255,.035)"/><line x1="0" y1="${v}" x2="600" y2="${v}" stroke="rgba(255,255,255,.035)"/>`; }
+  s += `<circle cx="${C}" cy="${C}" r="272" fill="url(#floor)" stroke="rgba(185,197,255,.55)" stroke-width="2"/>`;
+  [90, 150, 210].forEach(r => s += `<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="rgba(185,197,255,.10)" stroke-dasharray="6 8"/>`);
+  DIRS.forEach(dir => {
+    const [x, y] = P(DIR_ANGLE[dir], 246);
+    s += `<text x="${x}" y="${y + 11}" text-anchor="middle" font-size="32" font-weight="900" fill="${DIR_COLOR[dir]}">${dir}</text>`;
+  });
+
+  // 回答後：範囲のイメージ（紫＝1人で受ける円、白＝2人で頭割り）
+  if (revealed) {
+    ['p1', 'p2', 'p3', 'p4'].forEach(id => { const [x, y] = spotPos(id); s += `<circle cx="${x}" cy="${y}" r="46" fill="rgba(192,132,252,.10)" stroke="rgba(192,132,252,.55)" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"/>`; });
+    ['w1', 'w2'].forEach(id => { const [x, y] = spotPos(id); s += `<circle cx="${x}" cy="${y}" r="46" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"/>`; });
+  }
+
+  // 散開位置（クリック対象）
+  if (active) {
+    SPOT_IDS.forEach(id => {
+      const [x, y] = spotPos(id);
+      const isPair = id[0] === 'w';
+      const hl = revealed && id === correct;
+      const col = isPair ? '#e8ecff' : '#c084fc';
+      s += `<g class="hit" data-spot="${id}" ${hl ? 'filter="url(#glow)"' : ''}>
+        <circle class="hitRing" cx="${x}" cy="${y}" r="30" fill="${isPair ? 'rgba(255,255,255,.10)' : 'rgba(192,132,252,.16)'}" stroke="${col}" stroke-width="${hl ? 4.5 : 3}"/>
+        <circle cx="${x}" cy="${y}" r="46" fill="transparent"/>
+        <circle cx="${x}" cy="${y}" r="17" fill="${isPair ? 'none' : '#c084fc'}" stroke="${col}" stroke-width="2.5" pointer-events="none"/>
+        <text x="${x}" y="${y + 7.5}" text-anchor="middle" font-size="21" font-weight="900" fill="${isPair ? '#fff' : '#1a0f33'}" pointer-events="none">${id[1]}</text></g>`;
+    });
+  }
+  s += `<circle cx="${C}" cy="${C}" r="34" fill="#0b0f1e" stroke="#cfd8ff" stroke-width="2.5" pointer-events="none"/>`;
+  s += `<text x="${C}" y="${C + 10}" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" pointer-events="none">Ω</text>`;
+
+  // 回答後：全員の位置（自分は強調）
+  if (revealed) {
+    const bySpot = {};
+    prio().forEach(r => { const id = asg[r]; (bySpot[id] = bySpot[id] || []).push(r); });
+    Object.entries(bySpot).forEach(([id, rs]) => {
+      const [sx, sy] = spotPos(id);
+      rs.forEach((r, i) => {
+        const x = sx + (rs.length === 2 ? (i ? 16 : -16) : 0), y = sy + 47;
+        const me = r === state.me;
+        s += `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${me ? 16 : 13}" fill="${me ? '#3457d5' : '#20294a'}" stroke="${me ? '#56d7ff' : '#7d88aa'}" stroke-width="${me ? 3 : 1.5}"/>
+          <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="${me ? 12 : 11}" font-weight="900" fill="#fff">${r}</text></g>`;
+      });
+    });
+  }
+  if (revealed && state.clickXY && state.chosen !== correct) {
+    const [cx, cy] = state.clickXY;
+    s += `<g pointer-events="none" stroke="#ff6969" stroke-width="6" stroke-linecap="round"><line x1="${cx - 13}" y1="${cy - 13}" x2="${cx + 13}" y2="${cy + 13}"/><line x1="${cx + 13}" y1="${cy - 13}" x2="${cx - 13}" y2="${cy + 13}"/></g>`;
+  }
+  svg.innerHTML = s;
+
+  svg.querySelectorAll('.hit').forEach(g => g.addEventListener('click', e => {
+    if (state.phase !== 'asking' || state.paused) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const sp = pt.matrixTransform(svg.getScreenCTM().inverse());
+    state.clickXY = [sp.x, sp.y];
+    answer_(g.dataset.spot);
+  }));
+}
+
+/* ============================================================
+ * 進行
+ * ============================================================ */
+const INTRO = 'スタートを押すと、6人にデバフ（紫4人・白2人）が付きます。自分の散開位置をマップでクリックしてください。';
+function setMe(role) {
+  state.me = role;
+  document.getElementById('roleSelect').value = role;
+  if (state.phase === 'asking' || state.phase === 'countdown') resetToIdle();
+  renderAll();
+}
+function resetToIdle() {
+  hideFlash();
+  cancelAnimationFrame(state.raf);
+  clearTimeout(state.autoTimer);
+  Object.assign(state, { paused: false, phase: 'idle', debuffs: null, chosen: null, clickXY: null });
+  showOverlay('start');
+  document.getElementById('timerFill').style.transform = 'scaleX(1)';
+  document.getElementById('feedback').textContent = INTRO;
+  document.getElementById('question').textContent = '';
+}
+function showOverlay(kind) {
+  document.getElementById('overlay').classList.toggle('hidden', kind === 'none');
+  document.getElementById('startBtn').classList.toggle('hidden', kind !== 'start');
+  document.getElementById('finishBtns').classList.toggle('hidden', kind !== 'finish');
+  document.getElementById('countdown').classList.toggle('hidden', kind !== 'count');
+}
+function renderAll() { renderParty(); renderPips(); drawArena(); renderScore(); renderMeta(); updateNav(); }
+function renderMeta() {
+  const t = { idle: '未開始', countdown: '準備中', asking: '回答中', answered: '回答済み', finished: '完了' }[state.phase];
+  document.getElementById('metaText').textContent = `${t}（直近5問）`;
+}
+
+/* mode: 'new' 新しい問題 / 'same' 同じ問題 / 'prev' 前の問題 */
+function start(mode = 'new', keepHtml = '') {
+  hideFlash();
+  clearTimeout(state.autoTimer);
+  cancelAnimationFrame(state.raf);
+  state.paused = false;
+  if (mode === 'new' || state.histIdx < 0) {
+    state.history.push({ debuffs: genDebuffs() });
+    state.histIdx = state.history.length - 1;
+  } else if (mode === 'prev') {
+    state.histIdx = Math.max(0, state.histIdx - 1);
+  }
+  state.debuffs = null;   // カウント中はデバフを隠す
+  state.chosen = null; state.clickXY = null;
+  state.phase = 'countdown';
+  document.getElementById('question').textContent = '';
+  document.getElementById('feedback').innerHTML = keepHtml || INTRO;
+  showOverlay('count');
+  renderAll();
+  countdown(3, askProblem);
+}
+function countdown(n, done) {
+  const el = document.getElementById('countdown');
+  state.cdN = n; state.cdDone = done;
+  el.textContent = n;
+  if (n === 0) { el.classList.add('hidden'); done(); return; }
+  if (state.paused) return;
+  state.autoTimer = setTimeout(() => countdown(n - 1, done), 700);
+}
+function askProblem() {
+  hideFlash();
+  state.debuffs = { ...state.history[state.histIdx].debuffs };
+  state.phase = 'asking';
+  state.chosen = null; state.clickXY = null;
+  state.startedAt = performance.now();
+  showOverlay('none');
+  const k = state.debuffs[state.me];
+  document.getElementById('question').textContent = `デバフ付与。あなた（${state.me}・${DEBUFF_LABEL[k]}）の散開位置は？`;
+  renderAll();
+  startTimer();
+}
+function startTimer() {
+  cancelAnimationFrame(state.raf);
+  const fill = document.getElementById('timerFill');
+  if (!state.limit) { fill.style.transform = 'scaleX(1)'; return; }
+  const tick = () => {
+    const left = 1 - (performance.now() - state.startedAt) / (state.limit * 1000);
+    fill.style.transform = `scaleX(${Math.max(0, left)})`;
+    if (left <= 0) { if (state.phase === 'asking') answer_(null); return; }
+    if (state.phase !== 'asking') return;
+    state.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function explain() {
+  const k = state.debuffs[state.me];
+  const asg = assignment();
+  const id = asg[state.me];
+  const same = prio().filter(r => state.debuffs[r] === k);
+  const rank = same.indexOf(state.me) + 1;
+  const where = `<b>${SPOT_LABEL[id]}（${dirName(spotAngle(id))}）</b>`;
+  let h = `あなたは${DEBUFF_NAME[k]}。`;
+  if (k === 'purple') {
+    h += `紫の4人（${same.join(' ')}）の中で優先度${rank}番目なので ${where}。1人で受ける。`;
+  } else {
+    const other = same.find(r => r !== state.me);
+    const otherK = k === 'white' ? 'none' : 'white';
+    const mate = prio().find(r => state.debuffs[r] === otherK && asg[r] === id);
+    h += `${DEBUFF_LABEL[k]}の2人（${same.join(' ')}）の中で${rank === 1 ? '優先度が高い' : '優先度が低い'}ので ${where}。`;
+    h += `<br><span class="em">${mate}（${DEBUFF_LABEL[otherK]}）と2人で頭割り。</span>`;
+  }
+  return h;
+}
+function answer_(spot) {
+  if (state.phase !== 'asking' || state.paused) return;
+  const correct = answerOf(state.me);
+  const ok = spot === correct;
+  const ms = Math.round(performance.now() - state.startedAt);
+  state.chosen = spot;
+  state.phase = 'answered';
+  state.total += 1;
+  if (ok) { state.correct += 1; state.streak += 1; } else state.streak = 0;
+  state.recent.push(ok);
+  if (state.recent.length > 5) state.recent.shift();
+  cancelAnimationFrame(state.raf);
+  flash(ok, spot === null);
+  const head = spot === null ? '<span class="ng">時間切れ</span>'
+    : `<span class="${ok ? 'ok' : 'ng'}">${ok ? '正解' : 'ちがう'}</span>（${(ms / 1000).toFixed(2)}秒）${ok ? '' : `　あなたの回答：${SPOT_LABEL[spot]}`}`;
+  document.getElementById('feedback').innerHTML = `${head}<br>${explain()}`;
+  document.getElementById('question').textContent = '';
+  renderAll();
+  scheduleAuto();
+}
+function scheduleAuto() {
+  clearTimeout(state.autoTimer);
+  if (state.phase !== 'answered') return;
+  state.autoTimer = setTimeout(finishProblem, 1800);
+}
+function finishProblem() {
+  if (state.paused || state.phase !== 'answered') return;
+  clearTimeout(state.autoTimer);
+  if (state.continuous) {
+    start('new', document.getElementById('feedback').innerHTML);
+    return;
+  }
+  hideFlash();
+  state.phase = 'finished';
+  showOverlay('finish');
+  renderAll();
+}
+function setPaused(p) {
+  if (p === state.paused) return;
+  if (p) {
+    if (!['asking', 'answered', 'countdown'].includes(state.phase)) return;
+    state.paused = true;
+    state.pausedAt = performance.now();
+    cancelAnimationFrame(state.raf);
+    clearTimeout(state.autoTimer);
+  } else {
+    state.paused = false;
+    state.startedAt += performance.now() - state.pausedAt;
+    if (state.phase === 'asking') startTimer();
+    if (state.phase === 'answered') scheduleAuto();
+    if (state.phase === 'countdown') countdown(state.cdN, state.cdDone);
+  }
+  updateNav();
+}
+function updateNav() {
+  const pb = document.getElementById('pauseBtn');
+  const active = ['asking', 'answered', 'countdown'].includes(state.phase);
+  if (!active && state.paused) state.paused = false;
+  pb.disabled = !active;
+  pb.textContent = state.paused ? '再開' : '一時停止';
+  pb.classList.toggle('paused', state.paused);
+  document.getElementById('pausedBadge').classList.toggle('hidden', !state.paused);
+  document.getElementById('restartBtn').disabled = state.histIdx < 0;
+  document.getElementById('prevBtn').disabled = state.histIdx <= 0;
+  document.getElementById('nextBtn').disabled = !(state.phase === 'answered' || state.phase === 'countdown') || state.paused;
+}
+function next() {
+  if (state.paused) return;
+  if (state.phase === 'countdown') {
+    clearTimeout(state.autoTimer);
+    document.getElementById('countdown').classList.add('hidden');
+    askProblem();
+    return;
+  }
+  if (state.phase === 'answered') finishProblem();
+}
+
+function flash(ok, timeout) {
+  const el = document.getElementById('flash');
+  el.className = 'flash show ' + (ok ? 'ok' : 'ng');
+  el.firstElementChild.textContent = ok ? '〇 正解' : (timeout ? '× 時間切れ' : '× 不正解');
+}
+function hideFlash() { document.getElementById('flash').className = 'flash'; }
+
+/* ============================================================
+ * イベント
+ * ============================================================ */
+const roleSelect = document.getElementById('roleSelect');
+roleSelect.innerHTML = ROLES.map(r => `<option value="${r}">${r}</option>`).join('');
+roleSelect.addEventListener('change', () => setMe(roleSelect.value));
+document.getElementById('limitSelect').addEventListener('change', e => { state.limit = +e.target.value; });
+document.getElementById('continuous').addEventListener('change', e => { state.continuous = e.target.checked; });
+function setSorting(on) {
+  sorting = on; pickedRow = null;
+  const b = document.getElementById('sortBtn');
+  b.textContent = on ? '完了' : '並び替え';
+  b.classList.toggle('on', on);
+  document.getElementById('sortReset').classList.toggle('hidden', !on);
+  renderParty();
+}
+document.getElementById('sortBtn').addEventListener('click', () => setSorting(!sorting));
+document.getElementById('sortReset').addEventListener('click', () => { partyOrder = ROLES.slice(); pickedRow = null; saveOrder(); renderParty(); });
+
+let pickedChip = null;
+function renderPriorityUI() {
+  document.getElementById('customBox').classList.toggle('hidden', strategy !== 'custom');
+  const box = document.getElementById('prioChips');
+  box.innerHTML = customPriority.map((r, i) => `<button type="button" class="prioChip ${roleClass(r)}${pickedChip === i ? ' picked' : ''}" data-i="${i}">${r}</button>`).join('');
+  box.querySelectorAll('.prioChip').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i;
+    if (pickedChip === null) pickedChip = i;
+    else if (pickedChip === i) pickedChip = null;
+    else {
+      [customPriority[pickedChip], customPriority[i]] = [customPriority[i], customPriority[pickedChip]];
+      pickedChip = null;
+      saveCustom();
+    }
+    document.getElementById('customHint').textContent = pickedChip === null ? '2つタップすると入れ替わります' : `${customPriority[pickedChip]} と入れ替える相手をタップ`;
+    renderPriorityUI();
+  }));
+}
+function saveCustom() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(customPriority)); } catch (e) {}
+  afterStrategyChange();
+}
+function afterStrategyChange() {
+  renderRule();
+  if (state.phase === 'answered' || state.phase === 'finished') {
+    const fb = document.getElementById('feedback');
+    fb.innerHTML = fb.innerHTML.split('<br>')[0] + '<br>' + explain();
+  }
+  renderAll();
+}
+document.getElementById('prioReset').addEventListener('click', () => {
+  customPriority = BASE_PRIORITY.slice(); pickedChip = null; saveCustom(); renderPriorityUI();
+});
+document.getElementById('strategySelect').addEventListener('change', e => {
+  strategy = e.target.value; pickedChip = null;
+  renderPriorityUI();
+  afterStrategyChange();
+});
+document.getElementById('startBtn').addEventListener('click', () => start('new'));
+document.getElementById('retryBtn').addEventListener('click', () => start('same'));
+document.getElementById('nextProblemBtn').addEventListener('click', () => start('new'));
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('pauseBtn').addEventListener('click', () => setPaused(!state.paused));
+document.getElementById('restartBtn').addEventListener('click', () => start('same'));
+document.getElementById('prevBtn').addEventListener('click', () => start('prev'));
+document.getElementById('newBtn').addEventListener('click', () => start('new'));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('select,input,textarea')) return;
+  const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);
+  if (idx >= 0) { if (state.phase === 'asking' && !state.paused) { state.clickXY = spotPos(SPOT_IDS[idx]); answer_(SPOT_IDS[idx]); } return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (state.phase === 'answered' || state.phase === 'countdown') next();
+    else if (state.phase === 'idle' || state.phase === 'finished') start('new');
+  }
+});
+
+function updateStickyTop() {
+  const h = document.querySelector('header').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--stickyTop', Math.round(h + 10) + 'px');
+}
+window.addEventListener('resize', updateStickyTop);
+updateStickyTop();
+
+renderPriorityUI();
+renderRule();
+resetToIdle();
+renderAll();
+</script>
+  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "69e65a6b5ec64e5bb4b6a6c1c07c4667"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
